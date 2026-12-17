@@ -1,0 +1,73 @@
+plugins {
+    id 'groovy'
+    id 'org.springframework.boot' version '4.2.1'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'com.google.protobuf' version '0.10.1'
+}
+
+group = 'dev.davecz'
+version = '1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencyManagement {
+    imports {
+        // Arconia BOM also imports the OpenTelemetry instrumentation BOM (alpha),
+        // so opentelemetry-grpc-1.6 is version-managed for us.
+        mavenBom 'io.arconia:arconia-bom:0.35.0'
+    }
+}
+
+dependencies {
+    // Embedded Tomcat (HTTP/2 cleartext) hosts the gRPC servlet
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-grpc-server'
+    implementation 'org.springframework.boot:spring-boot-starter-grpc-client'
+    implementation 'io.grpc:grpc-servlet-jakarta'
+
+    // Arconia: OpenTelemetry SDK + OTLP export, auto-configured for Spring Boot
+    implementation 'io.arconia:arconia-opentelemetry-spring-boot-starter'
+
+    // Java library instrumented with OpenTelemetry (not Micrometer): gRPC
+    implementation 'io.opentelemetry.instrumentation:opentelemetry-grpc-1.6'
+
+    implementation 'org.apache.groovy:groovy'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+protobuf {
+    // Versions follow the ones managed by the Spring Boot BOM
+    protoc {
+        artifact = "com.google.protobuf:protoc:${dependencyManagement.importedProperties['protobuf-java.version']}"
+    }
+    plugins {
+        grpc {
+            artifact = "io.grpc:protoc-gen-grpc-java:${dependencyManagement.importedProperties['grpc-java.version']}"
+        }
+    }
+    generateProtoTasks {
+        all()*.plugins {
+            grpc {
+                option '@generated=omit'
+            }
+        }
+    }
+}
+
+tasks.withType(GroovyCompile).configureEach {
+    groovyOptions.parameters = true   // Spring needs parameter names (e.g. @RequestParam)
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

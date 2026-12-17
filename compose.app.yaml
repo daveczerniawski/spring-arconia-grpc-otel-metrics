@@ -1,0 +1,15 @@
+# Runs the app in a container too:
+#   docker compose -f compose.yaml -f compose.app.yaml up --build
+services:
+  lgtm:
+    ports:
+      - "${APP_PORT:-8080}:8080"   # the app's port, published here because the app shares lgtm's network
+
+  app:
+    build: .
+    # Share the lgtm container's network so the app reaches OTLP on localhost:4318,
+    # exactly as when it runs on the host. No hostnames involved.
+    network_mode: "service:lgtm"
+    depends_on:
+      lgtm:
+        condition: service_healthy

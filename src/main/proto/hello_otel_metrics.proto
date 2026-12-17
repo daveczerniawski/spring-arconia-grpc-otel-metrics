@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package dev.davecz.otel;
+
+option java_multiple_files = true;
+option java_package = "dev.davecz.otel.proto";
+
+// gRPC service whose calls are measured by the OpenTelemetry gRPC instrumentation
+// and exported by Arconia via OTLP.
+service HelloOtelMetrics {
+  rpc SayHello (HelloRequest) returns (HelloReply);
+}
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloReply {
+  string message = 1;
+}
