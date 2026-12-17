@@ -1,10 +1,10 @@
 {
-  "uid": "grpc-otel-arconia",
-  "title": "gRPC OpenTelemetry Metrics (Arconia)",
+  "uid": "grpc-otel-micrometer",
+  "title": "gRPC OpenTelemetry Metrics (Micrometer OTLP)",
   "tags": [
     "grpc",
     "opentelemetry",
-    "arconia"
+    "micrometer"
   ],
   "timezone": "browser",
   "schemaVersion": 39,
@@ -23,10 +23,10 @@
           "uid": "prometheus"
         },
         "query": {
-          "query": "label_values(rpc_server_duration_milliseconds_count, service_name)",
+          "query": "label_values(jvm_info, service_name)",
           "refId": "q"
         },
-        "definition": "label_values(rpc_server_duration_milliseconds_count, service_name)",
+        "definition": "label_values(jvm_info, service_name)",
         "refresh": 2,
         "current": {
           "text": "hello-otel-metrics",
@@ -37,6 +37,72 @@
   },
   "panels": [
     {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Micrometer: traffic generator runs/s (tasks.scheduled.execution)",
+      "description": "Exported by Micrometer. Each run is one gRPC call that the panels below should count.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name) (rate(tasks_scheduled_execution_milliseconds_count{service_name=\"$service\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Micrometer: HTTP requests/s (http.server.requests)",
+      "description": "Exported by Micrometer. Covers /hello-otel-metrics; gRPC calls are excluded because Spring gRPC observations are disabled.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (service_name) (rate(http_server_requests_milliseconds_count{service_name=\"$service\"}[$__rate_interval]))",
+          "legendFormat": "{{service_name}}"
+        }
+      ]
+    },
+    {
       "type": "stat",
       "title": "Server requests/s",
       "datasource": {
@@ -45,7 +111,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 5,
         "w": 6,
         "h": 4
       },
@@ -86,7 +152,7 @@
       },
       "gridPos": {
         "x": 6,
-        "y": 0,
+        "y": 5,
         "w": 6,
         "h": 4
       },
@@ -127,7 +193,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 0,
+        "y": 5,
         "w": 6,
         "h": 4
       },
@@ -168,7 +234,7 @@
       },
       "gridPos": {
         "x": 18,
-        "y": 0,
+        "y": 5,
         "w": 6,
         "h": 4
       },
@@ -209,7 +275,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 9,
         "w": 12,
         "h": 8
       },
@@ -254,7 +320,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 9,
         "w": 12,
         "h": 8
       },
@@ -299,7 +365,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 17,
         "w": 12,
         "h": 8
       },
@@ -362,7 +428,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 12,
+        "y": 17,
         "w": 12,
         "h": 8
       },
@@ -425,7 +491,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 25,
         "w": 12,
         "h": 8
       },
@@ -479,7 +545,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 20,
+        "y": 25,
         "w": 12,
         "h": 8
       },
@@ -524,5 +590,6 @@
       ],
       "id": 10
     }
-  ]
+  ],
+  "description": "Top row: Micrometer metrics, exported by OtlpMeterRegistry. Everything below: metrics from the OpenTelemetry gRPC instrumentation, which never arrive."
 }

@@ -29,7 +29,7 @@ class HelloOtelMetricsService extends HelloOtelMetricsGrpc.HelloOtelMetricsImplB
 
         def name = request.name ?: 'otel'
         responseObserver.onNext(HelloReply.newBuilder()
-                .setMessage("Hello ${name}! gRPC OpenTelemetry metrics courtesy of arconia.io".toString())
+                .setMessage("Hello ${name}! gRPC OpenTelemetry metrics, or are they?".toString())
                 .build())
         responseObserver.onCompleted()
     }

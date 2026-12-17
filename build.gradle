@@ -20,9 +20,8 @@ repositories {
 
 dependencyManagement {
     imports {
-        // Arconia BOM also imports the OpenTelemetry instrumentation BOM (alpha),
-        // so opentelemetry-grpc-1.6 is version-managed for us.
-        mavenBom 'io.arconia:arconia-bom:0.35.0'
+        // Version management for the OpenTelemetry instrumentation libraries (alpha artifacts)
+        mavenBom 'io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom-alpha:2.34.0-alpha'
     }
 }
 
@@ -33,10 +32,15 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-grpc-client'
     implementation 'io.grpc:grpc-servlet-jakarta'
 
-    // Arconia: OpenTelemetry SDK + OTLP export, auto-configured for Spring Boot
-    implementation 'io.arconia:arconia-opentelemetry-spring-boot-starter'
+    // Micrometer metrics exported over OTLP by Spring Boot's OtlpMeterRegistry.
+    // There is no OpenTelemetry SDK on the classpath.
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-otlp'
+    // Holds OpenTelemetryProperties, which Spring Boot's OTLP metrics export auto-configuration requires
+    implementation 'org.springframework.boot:spring-boot-opentelemetry'
 
-    // Java library instrumented with OpenTelemetry (not Micrometer): gRPC
+    // Java library instrumented with OpenTelemetry (not Micrometer): gRPC.
+    // Without an OpenTelemetry SDK it records into a no-op meter, so its metrics never leave the app.
     implementation 'io.opentelemetry.instrumentation:opentelemetry-grpc-1.6'
 
     implementation 'org.apache.groovy:groovy'

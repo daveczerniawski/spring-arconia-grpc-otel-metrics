@@ -3,8 +3,8 @@ spring:
     name: hello-otel-metrics
   grpc:
     server:
-      # Spring Boot's own Micrometer gRPC observations are disabled so that all gRPC
-      # telemetry comes from the OpenTelemetry instrumentation library.
+      # Spring Boot's own Micrometer gRPC observations are disabled: gRPC is instrumented
+      # only by the OpenTelemetry instrumentation library, whose metrics have nowhere to go.
       observation:
         enabled: false
     client:
@@ -20,16 +20,13 @@ server:
   http2:
     enabled: true   # required for gRPC over the servlet container (h2c)
 
-arconia:
-  otel:
-    exporter:
-      otlp:
-        # grafana/otel-lgtm, OTLP over HTTP/protobuf (override with ARCONIA_OTEL_EXPORTER_OTLP_ENDPOINT)
-        endpoint: http://localhost:4318
-        protocol: http-protobuf
+management:
+  otlp:
     metrics:
-      exporter:
-        interval: 10s
+      export:
+        # grafana/otel-lgtm, OTLP over HTTP/protobuf (override with MANAGEMENT_OTLP_METRICS_EXPORT_URL)
+        url: http://localhost:4318/v1/metrics
+        step: 10s
 
 demo:
   traffic:
