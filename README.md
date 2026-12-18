@@ -1,6 +1,6 @@
 # hello-otel-metrics: where did my gRPC OpenTelemetry metrics go?
 
-A small Spring Boot 4.2 (Spring Web, Groovy) app that shows what happens to a **Java library instrumented
+A small Spring Boot 4.2 (Spring MVC, Groovy) app that shows what happens to a **Java library instrumented
 with OpenTelemetry** when the app exports metrics with **Micrometer's OTLP registry** instead of an
 OpenTelemetry SDK exporter. The library here is gRPC, via `io.opentelemetry.instrumentation:opentelemetry-grpc-1.6`.
 
@@ -10,11 +10,13 @@ OpenTelemetry SDK exporter. The library here is gRPC, via `io.opentelemetry.inst
   servlet over HTTP/2 cleartext (h2c).
 - **gRPC service** `HelloOtelMetrics/SayHello` (`src/main/proto/hello_otel_metrics.proto`) adds some random
   latency and fails about 5% of calls.
-- **Micrometer** (`spring-boot-starter-actuator` + `micrometer-registry-otlp`) exports JVM, HTTP, Tomcat,
+- **Micrometer** (`spring-boot-micrometer-metrics` + `micrometer-registry-otlp`) exports JVM, HTTP, Tomcat,
   executor and scheduled-task metrics over OTLP with Spring Boot's `OtlpMeterRegistry`.
 - **OpenTelemetry gRPC instrumentation**: `GrpcOpenTelemetryConfig` passes the `OpenTelemetry` bean to
   `GrpcTelemetry` and registers its server and client interceptors globally, the same as with an
   OpenTelemetry-native setup. The interceptors run on every call.
+- **No Spring Boot starters**: `build.gradle` declares each Spring Boot module directly (`spring-boot-webmvc`,
+  `spring-boot-tomcat`, `spring-boot-grpc-server`, ...) instead of using `spring-boot-starter-*` dependencies.
 - **grafana/otel-lgtm** (Docker Compose) receives the OTLP data. It comes with a pre-provisioned dashboard.
 
 Spring Boot's own Micrometer gRPC observations are turned off (`spring.grpc.*.observation.enabled=false`),

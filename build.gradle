@@ -25,27 +25,43 @@ dependencyManagement {
     }
 }
 
+// No spring-boot-starter-* dependencies: each Spring Boot module is declared explicitly.
 dependencies {
-    // Embedded Tomcat (HTTP/2 cleartext) hosts the gRPC servlet
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-grpc-server'
-    implementation 'org.springframework.boot:spring-boot-starter-grpc-client'
-    implementation 'io.grpc:grpc-servlet-jakarta'
+    // Spring Boot core: auto-configuration, application.yaml (SnakeYAML), Logback logging
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+    implementation 'org.yaml:snakeyaml'
+    implementation 'ch.qos.logback:logback-classic'
+    implementation 'org.slf4j:jul-to-slf4j'
 
-    // Micrometer metrics exported over OTLP by Spring Boot's OtlpMeterRegistry.
-    // There is no OpenTelemetry SDK on the classpath.
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    // Spring MVC on embedded Tomcat, JSON responses with Jackson.
+    // Tomcat (HTTP/2 cleartext) also hosts the gRPC servlet.
+    implementation 'org.springframework.boot:spring-boot-webmvc'
+    implementation 'org.springframework.boot:spring-boot-tomcat'
+    implementation 'org.springframework.boot:spring-boot-http-converter'
+    implementation 'org.springframework.boot:spring-boot-jackson'
+
+    // Spring gRPC: server on the servlet container, client over Netty
+    implementation 'org.springframework.boot:spring-boot-grpc-server'
+    implementation 'org.springframework.boot:spring-boot-grpc-client'
+    implementation 'io.grpc:grpc-servlet-jakarta'
+    implementation 'io.grpc:grpc-netty'
+    implementation 'io.grpc:grpc-services'
+
+    // Micrometer metrics exported over OTLP by Spring Boot's OtlpMeterRegistry
+    implementation 'org.springframework.boot:spring-boot-micrometer-metrics'
     implementation 'io.micrometer:micrometer-registry-otlp'
-    // Holds OpenTelemetryProperties, which Spring Boot's OTLP metrics export auto-configuration requires
+    // Holds OpenTelemetryProperties, which Spring Boot's OTLP metrics export auto-configuration requires.
+    // It also brings the OpenTelemetry SDK, which Spring Boot configures without a meter provider.
     implementation 'org.springframework.boot:spring-boot-opentelemetry'
 
     // Java library instrumented with OpenTelemetry (not Micrometer): gRPC.
-    // Without an OpenTelemetry SDK it records into a no-op meter, so its metrics never leave the app.
+    // The SDK it gets has no metric reader, so its metrics never leave the app.
     implementation 'io.opentelemetry.instrumentation:opentelemetry-grpc-1.6'
 
     implementation 'org.apache.groovy:groovy'
 
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-test'
+    testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
