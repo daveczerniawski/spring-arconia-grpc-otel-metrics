@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = [
         'demo.traffic.enabled=false',
-        'management.otlp.metrics.export.enabled=false',
+        'arconia.otel.exporter.type=none',
 ])
 class HelloOtelMetricsApplicationTests {
 

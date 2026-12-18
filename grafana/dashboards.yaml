@@ -1,7 +1,7 @@
 apiVersion: 1
 
 providers:
-  - name: "gRPC OpenTelemetry Metrics (Micrometer OTLP)"
+  - name: "gRPC OpenTelemetry Metrics (Arconia)"
     type: file
     options:
       path: /otel-lgtm/grafana-dashboard-grpc-otel-metrics.json

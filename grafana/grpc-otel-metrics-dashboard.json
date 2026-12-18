@@ -1,10 +1,10 @@
 {
-  "uid": "grpc-otel-micrometer",
-  "title": "gRPC OpenTelemetry Metrics (Micrometer OTLP)",
+  "uid": "grpc-otel-arconia",
+  "title": "gRPC OpenTelemetry Metrics (Arconia)",
   "tags": [
     "grpc",
     "opentelemetry",
-    "micrometer"
+    "arconia"
   ],
   "timezone": "browser",
   "schemaVersion": 39,

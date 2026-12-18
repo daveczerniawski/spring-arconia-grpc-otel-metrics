@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component
 class TrafficGenerator {
 
     private static final Logger log = LoggerFactory.getLogger(TrafficGenerator)
-    private static final List<String> NAMES = ['micrometer', 'otel', 'grafana', 'tomcat', 'grpc']
+    private static final List<String> NAMES = ['arconia', 'otel', 'grafana', 'tomcat', 'grpc']
 
     private final HelloOtelMetricsGrpc.HelloOtelMetricsBlockingStub stub
 

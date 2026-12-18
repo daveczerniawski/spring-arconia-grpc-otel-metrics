@@ -12,11 +12,10 @@ import org.springframework.grpc.server.GlobalServerInterceptor
 /**
  * Wires the OpenTelemetry gRPC instrumentation library (opentelemetry-grpc-1.6) into Spring gRPC.
  *
- * The {@link OpenTelemetry} instance is the SDK that Spring Boot auto-configures
- * (spring-boot-opentelemetry). Spring Boot exports metrics with Micrometer's OtlpMeterRegistry and
- * does not configure an SdkMeterProvider, so this SDK has no metric reader. The interceptors still
- * run on every call, but rpc.server.duration, rpc.client.duration, ... are dropped and never reach
- * the OTLP backend. Micrometer does not bridge OpenTelemetry API metrics.
+ * The {@link OpenTelemetry} instance is the SDK that Arconia auto-configures (arconia-opentelemetry).
+ * Unlike Spring Boot's own SDK, it has an SdkMeterProvider with an OTLP metric exporter, so
+ * rpc.server.duration, rpc.client.duration, ... reach the OTLP backend without any extra code.
+ * Micrometer metrics are exported separately by Micrometer's OtlpMeterRegistry, also configured by Arconia.
  */
 @Configuration(proxyBeanMethods = false)
 class GrpcOpenTelemetryConfig {

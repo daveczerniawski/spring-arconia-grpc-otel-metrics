@@ -22,6 +22,8 @@ dependencyManagement {
     imports {
         // Version management for the OpenTelemetry instrumentation libraries (alpha artifacts)
         mavenBom 'io.opentelemetry.instrumentation:opentelemetry-instrumentation-bom-alpha:2.34.0-alpha'
+        // Version management for the Arconia modules
+        mavenBom 'io.arconia:arconia-bom:0.35.0'
     }
 }
 
@@ -47,15 +49,21 @@ dependencies {
     implementation 'io.grpc:grpc-netty'
     implementation 'io.grpc:grpc-services'
 
-    // Micrometer metrics exported over OTLP by Spring Boot's OtlpMeterRegistry
+    // Micrometer metrics exported over OTLP by Micrometer's OtlpMeterRegistry, configured by Arconia
     implementation 'org.springframework.boot:spring-boot-micrometer-metrics'
     implementation 'io.micrometer:micrometer-registry-otlp'
-    // Holds OpenTelemetryProperties, which Spring Boot's OTLP metrics export auto-configuration requires.
-    // It also brings the OpenTelemetry SDK, which Spring Boot configures without a meter provider.
-    implementation 'org.springframework.boot:spring-boot-opentelemetry'
+    implementation 'io.arconia:arconia-opentelemetry-micrometer-registry-otlp'
+    // Arconia: OpenTelemetry SDK with a meter provider and an OTLP (HTTP) metric exporter.
+    // Replaces spring-boot-opentelemetry, whose SDK has no meter provider.
+    implementation 'io.arconia:arconia-opentelemetry'
+    implementation('io.opentelemetry:opentelemetry-exporter-otlp') {
+        // Arconia's JDK HttpClient sender is used instead; two senders make the SDK warn on startup
+        exclude group: 'io.opentelemetry', module: 'opentelemetry-exporter-sender-okhttp'
+    }
+    implementation 'io.arconia:arconia-opentelemetry-exporter-sender-http'
 
     // Java library instrumented with OpenTelemetry (not Micrometer): gRPC.
-    // The SDK it gets has no metric reader, so its metrics never leave the app.
+    // Arconia's SDK has a metric reader, so its metrics are exported over OTLP.
     implementation 'io.opentelemetry.instrumentation:opentelemetry-grpc-1.6'
 
     implementation 'org.apache.groovy:groovy'

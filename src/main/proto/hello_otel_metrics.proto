@@ -6,7 +6,7 @@ option java_multiple_files = true;
 option java_package = "dev.davecz.otel.proto";
 
 // gRPC service whose calls are measured by the OpenTelemetry gRPC instrumentation.
-// With only Micrometer's OTLP registry in the app, those measurements are never exported.
+// Arconia exports those measurements over OTLP.
 service HelloOtelMetrics {
   rpc SayHello (HelloRequest) returns (HelloReply);
 }
